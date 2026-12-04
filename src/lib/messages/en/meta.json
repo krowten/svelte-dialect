@@ -23,6 +23,10 @@
 		"title": "Locale detection in SvelteKit: URL, cookie, header",
 		"description": "The locale comes from the URL prefix, a cookie, Accept-Language or the browser language, in an order you can change, and each request keeps its own."
 	},
+	"desktop": {
+		"title": "Svelte i18n in Tauri and desktop apps",
+		"description": "Keep the locale in the app's own settings instead of a cookie, follow the system language through plugin-os, and avoid a flash of the default language in Tauri and Electron apps."
+	},
 	"rich": {
 		"title": "Rich text translations in Svelte with snippets",
 		"description": "Links, bold text and components inside translated messages, rendered through Svelte snippets instead of raw HTML."

@@ -21,6 +21,7 @@
 	<Heading level={2} id="custom" text={t('strategy:custom_title')} />
 	<p class="mt-2 text-gray-600 dark:text-gray-300">{t('strategy:custom_text')}</p>
 	<CodeBlock class="mt-3" sample={data.customCode} />
+	<p class="mt-3 text-gray-600 dark:text-gray-300">{t('strategy:custom_fn_text')}</p>
 </section>
 
 <section class="mt-10">

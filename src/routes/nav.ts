@@ -13,6 +13,7 @@ export const NAV = [
 			{ path: '/sources', label: 'common:nav.sources' },
 			{ path: '/routing', label: 'common:nav.routing' },
 			{ path: '/strategy', label: 'common:nav.strategy' },
+			{ path: '/desktop', label: 'common:nav.desktop' },
 			{ path: '/rich-text', label: 'common:nav.rich' },
 			{ path: '/migrate', label: 'common:nav.migrate' }
 		]

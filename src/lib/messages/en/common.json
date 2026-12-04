@@ -18,6 +18,7 @@
 		"sources": "Loading messages",
 		"routing": "Locale in the URL",
 		"strategy": "Choosing the locale",
+		"desktop": "Desktop apps",
 		"rich": "Rich text",
 		"typed": "Typed keys & CLI",
 		"api": "API reference",

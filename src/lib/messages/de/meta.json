@@ -23,6 +23,10 @@
 		"title": "Spracherkennung in SvelteKit: URL, Cookie, Header",
 		"description": "Die Locale kommt aus dem URL-Präfix, einem Cookie, Accept-Language oder der Browsersprache, in einer anpassbaren Reihenfolge und für jeden Request getrennt."
 	},
+	"desktop": {
+		"title": "Svelte-i18n in Tauri- und Desktop-Apps",
+		"description": "Die Locale in den Einstellungen der App statt in einem Cookie, die Systemsprache über plugin-os und kein Aufblitzen der Standardsprache in Tauri- und Electron-Apps."
+	},
 	"rich": {
 		"title": "Rich Text in Svelte-Übersetzungen mit Snippets",
 		"description": "Links, fetter Text und Komponenten in übersetzten Messages, gerendert über Svelte-Snippets statt rohem HTML."

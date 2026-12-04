@@ -45,6 +45,7 @@
 		'/sources': 'sources',
 		'/routing': 'routing',
 		'/strategy': 'strategy',
+		'/desktop': 'desktop',
 		'/rich-text': 'rich',
 		'/typed-keys': 'typed',
 		'/api': 'api',

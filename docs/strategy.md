@@ -23,6 +23,8 @@ createDialect({
 });
 ```
 
+An entry can also be an object with get and set, a source of your own such as a setting your app keeps; every setLocale stores the locale in each source that has a set. The cookie follows the same rule: it is only read and written while cookie is in the list. See Desktop apps.
+
 ## Caching
 
 When header participates, responses carry Vary: Accept-Language, and when cookie does, Vary: Cookie — so a shared cache never serves one visitor's language to another.

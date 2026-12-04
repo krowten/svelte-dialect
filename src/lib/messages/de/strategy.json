@@ -5,6 +5,7 @@
 	"default_text": "url bewirkt nur etwas, wenn Routing aktiv ist. header (Accept-Language) gibt es nur auf dem Server. lang (<html lang>) und navigator gibt es nur im Browser, wobei lang ignoriert wird, wenn es defaultLocale entspricht — eine prerenderte Seite nennt immer die Standard-Locale, dieser Wert trägt also keine Entscheidung.",
 	"custom_title": "Die Reihenfolge ändern",
 	"custom_text": "Kürze oder ordne die Liste nach Bedarf um — rate etwa nie anhand des Browsers, sondern nimm nur das Cookie oder den Standard:",
+	"custom_fn_text": "Ein Eintrag kann auch ein Objekt mit get und set sein, eine eigene Quelle wie eine Einstellung, die Ihre App speichert; jedes setLocale speichert die Locale in jeder Quelle, die ein set hat. Für das Cookie gilt dieselbe Regel: Es wird nur gelesen und geschrieben, solange cookie in der Liste steht. Siehe Desktop-Apps.",
 	"vary_title": "Caching",
 	"vary_text": "Wenn header mitspielt, tragen die Antworten Vary: Accept-Language, und wenn cookie mitspielt, Vary: Cookie — damit ein geteilter Cache nie die Sprache eines Besuchers an einen anderen ausliefert.",
 	"isolation_title": "Request-Isolation",

@@ -5,6 +5,7 @@
 	"default_text": "url only does anything with routing on. header (Accept-Language) only exists on the server. lang (<html lang>) and navigator only exist in the browser, and lang is ignored when it equals defaultLocale — a prerendered page always says the default, so that value carries no decision.",
 	"custom_title": "Reordering it",
 	"custom_text": "Shorten or reorder the list to suit — never guess from the browser, just the cookie or the default:",
+	"custom_fn_text": "An entry can also be an object with get and set, a source of your own such as a setting your app keeps; every setLocale stores the locale in each source that has a set. The cookie follows the same rule: it is only read and written while cookie is in the list. See Desktop apps.",
 	"vary_title": "Caching",
 	"vary_text": "When header participates, responses carry Vary: Accept-Language, and when cookie does, Vary: Cookie — so a shared cache never serves one visitor's language to another.",
 	"isolation_title": "Request isolation",

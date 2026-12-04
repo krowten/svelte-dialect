@@ -18,6 +18,7 @@
 		"sources": "Messages laden",
 		"routing": "Locale in der URL",
 		"strategy": "Locale auswählen",
+		"desktop": "Desktop-Apps",
 		"rich": "Rich Text",
 		"typed": "Typisierte Schlüssel & CLI",
 		"api": "API-Referenz",
