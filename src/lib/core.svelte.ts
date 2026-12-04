@@ -583,7 +583,10 @@ export function createDialect<
 	// concurrent requests with different languages can't bleed into each other. On runtimes
 	// without async_hooks a single-slot mock takes over, which reverts to the old shared-state
 	// behaviour; that trade-off is documented, not hidden.
-	let locale = $state(resolveLocale());
+	// kept apart from the rune for syncDocument below: reading `locale` itself at this level is the
+	// `state_referenced_locally` warning every consumer's build would print
+	const initialLocale = resolveLocale();
+	let locale = $state(initialLocale);
 
 	let storage: LocaleStorage | undefined;
 	let storagePromise: Promise<LocaleStorage> | undefined;
@@ -612,7 +615,7 @@ export function createDialect<
 	};
 
 	// e.g. we resolved it from a cookie on a static host, where every document says the default
-	syncDocument(locale);
+	syncDocument(initialLocale);
 
 	// eslint-disable-next-line svelte/prefer-svelte-reactivity -- subscriber list, never rendered
 	const listeners = new Set<(locale: string) => void>();
