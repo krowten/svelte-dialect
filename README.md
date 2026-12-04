@@ -155,6 +155,58 @@ from the cookie `setLocale` writes, then the browser language; switching re-rend
 updates `<html lang dir>`. What needs a server stays Kit-only: locale routing in the URL,
 negotiation from `Accept-Language`, and server-rendered output in the visitor's language.
 
+### Storing the locale yourself
+
+Desktop apps (Tauri, Electron) and browser extensions usually keep the language in their own
+settings rather than a cookie. Besides the built-in names, a `strategy` entry can be an object with
+`get`, `set` or both: a source of your own, browser only.
+
+```ts
+const saved = {
+	get: () => localStorage.getItem('locale'),
+	set: (locale: string) => localStorage.setItem('locale', locale)
+};
+
+export const { t, setLocale, getLocale, locales, negotiate, onLocaleChange } = createDialect({
+	messages: import.meta.glob('./messages/**/*.json', { eager: true }),
+	defaultLocale: 'en',
+	strategy: [saved, 'navigator', 'default']
+});
+```
+
+- `get` is read while the locale is resolved (at startup and after a URL-driven navigation), first
+  match wins, and its value is matched like a language list: `de-AT` finds `de`. Returning nothing
+  falls through to the next source.
+- `set` is called by every `setLocale`, wherever the source sits in the list. One that throws or
+  rejects is logged and doesn't stop the switch.
+- The cookie follows the same rule: it is read and written only while `strategy` includes
+  `'cookie'`. Leave it out, as above, and nothing touches cookies.
+
+A setting that arrives asynchronously (the Tauri store, `@tauri-apps/plugin-os` `locale()`) can't be
+a `get`. Read it before the first render and pass it through `negotiate(tags)`, which returns the
+offered locale that best matches a tag or a preference list, or `undefined`. Apply it with
+`persist: false`, so a derived locale isn't stored as if the user had picked it:
+
+```ts
+const stored = await settings.get<string>('locale'); // the app's own settings store
+const found = negotiate([stored, await systemLocale()].filter((tag) => tag != null));
+if (found) setLocale(found, { persist: false });
+```
+
+Code outside Svelte can't subscribe to a rune. `onLocaleChange(listener)` calls it whenever the
+active locale changes, whatever changed it (`setLocale` with or without `persist`, a URL-driven
+navigation, `configure`), but not for the locale resolved at startup, and returns a function that
+unsubscribes:
+
+```ts
+// keep every window of the app in the same language
+const channel = new BroadcastChannel('locale');
+onLocaleChange((locale) => channel.postMessage(locale));
+channel.onmessage = (event) => setLocale(event.data, { persist: false });
+```
+
+The docs site has the full Tauri recipe on its _Desktop apps_ page.
+
 ## More
 
 The [docs site](https://krowten.github.io/svelte-dialect/) is the rest of the documentation — each
@@ -163,6 +215,7 @@ page is real, working code, not prose about code:
 - **Loading messages** — build-time bundling, lazy per-namespace chunks, remote functions, `fetch`
 - **Locale in the URL** — the routing setup above, in full, plus prerendering and what a URL means
 - **Choosing the locale** — the lookup order, request isolation, locales decided at runtime
+- **Desktop apps** — Tauri and Electron: the locale in the app's settings, the system language
 - **Rich text** — markup in translations, rendered through the `Rich` component
 - **Typed keys & CLI** — generating a key union, strict parameters, `typegen` / `check` / `migrate`
 - **API reference** — every export and every `createDialect` option, in one table

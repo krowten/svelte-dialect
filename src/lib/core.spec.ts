@@ -1407,6 +1407,139 @@ describe('createDialect', () => {
 		});
 	});
 
+	describe('a strategy without cookie', () => {
+		const event = (cookie: string | undefined, path = '/') =>
+			({
+				cookies: { get: vi.fn().mockReturnValue(cookie), set: vi.fn() },
+				url: new URL(`http://x${path}`),
+				request: new Request(`http://x${path}`, { headers: { 'accept-language': 'en' } })
+			}) as never;
+
+		it('ignores a locale cookie and leaves Cookie out of Vary', async () => {
+			const d = createDialect({ messages, defaultLocale: 'en', strategy: ['header', 'default'] });
+			const { resolve, seen } = noting(d);
+			const response = await d.handle({ event: event('ru'), resolve } as never);
+
+			expect(seen.locale).toBe('en');
+			expect(response.headers.get('vary')).toBe('accept-language');
+		});
+
+		it('writes no cookie when a prefixed URL would otherwise refresh it', async () => {
+			const d = createDialect({
+				messages,
+				defaultLocale: 'en',
+				strategy: ['url', 'header', 'default'],
+				routing: true,
+				detectOnBarePath: true
+			});
+			const e = event(undefined, '/ru/about');
+			await d.handle({ event: e, resolve: async () => new Response('') } as never);
+			expect((e as { cookies: { set: unknown } }).cookies.set).not.toHaveBeenCalled();
+
+			const redirect = await d.handle({
+				event: event(undefined, '/en/about'),
+				resolve: async () => new Response('')
+			} as never);
+			expect(redirect.status).toBe(308);
+			expect(redirect.headers.get('set-cookie')).toBeNull();
+		});
+	});
+
+	describe('custom strategy source', () => {
+		it('is never called on the server', async () => {
+			const source = { get: vi.fn(() => 'ru'), set: vi.fn() };
+			const d = createDialect({ messages, defaultLocale: 'en', strategy: [source, 'default'] });
+			const { resolve, seen } = noting(d);
+			await d.handle({
+				event: {
+					cookies: { get: vi.fn() },
+					url: new URL('http://x/'),
+					request: new Request('http://x/')
+				},
+				resolve
+			} as never);
+
+			expect(source.get).not.toHaveBeenCalled();
+			expect(seen.locale).toBe('en');
+			d.setLocale('ru');
+			expect(source.set).not.toHaveBeenCalled();
+		});
+
+		it('does not trip the unknown-source warning', () => {
+			const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+			createDialect({ messages, defaultLocale: 'en', strategy: [{}, 'default'] });
+			expect(warn).not.toHaveBeenCalled();
+			warn.mockRestore();
+		});
+	});
+
+	describe('onLocaleChange', () => {
+		it('hears setLocale, once per actual change, until unsubscribed', () => {
+			const d = make();
+			const listener = vi.fn();
+			const off = d.onLocaleChange(listener);
+
+			d.setLocale('ru');
+			d.setLocale('ru');
+			expect(listener).toHaveBeenCalledTimes(1);
+			expect(listener).toHaveBeenCalledWith('ru');
+
+			off();
+			d.setLocale('en');
+			expect(listener).toHaveBeenCalledTimes(1);
+		});
+
+		it('hears a locale that configure drops back to the default', () => {
+			const d = make();
+			d.setLocale('ru');
+			const listener = vi.fn();
+			d.onLocaleChange(listener);
+
+			d.configure({ locales: ['en'] });
+			expect(listener).toHaveBeenCalledWith('en');
+		});
+
+		it('is not called for a rejected locale, and a throwing listener does not stop the others', () => {
+			const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+			const d = make();
+			const after = vi.fn();
+			d.onLocaleChange(() => {
+				throw new Error('boom');
+			});
+			d.onLocaleChange(after);
+
+			d.setLocale('fr');
+			expect(after).not.toHaveBeenCalled();
+
+			d.setLocale('ru');
+			expect(after).toHaveBeenCalledWith('ru');
+			expect(d.getLocale()).toBe('ru');
+			warn.mockRestore();
+		});
+	});
+
+	describe('negotiate', () => {
+		const d = createDialect({
+			messages: { ...messages, '/m/de-DE/home.json': { default: { title: 'Hallo' } } },
+			defaultLocale: 'en'
+		});
+
+		it('matches a single tag, exactly or by language', () => {
+			expect(d.negotiate('ru')).toBe('ru');
+			expect(d.negotiate('de-AT')).toBe('de-DE');
+		});
+
+		it('takes a preference list as an array or as an Accept-Language value', () => {
+			expect(d.negotiate(['fr-FR', 'ru-RU', 'de'])).toBe('ru');
+			expect(d.negotiate('fr, en;q=0.5, ru;q=0.8')).toBe('ru');
+		});
+
+		it('returns undefined when nothing is offered', () => {
+			expect(d.negotiate(['fr', 'ja'])).toBeUndefined();
+			expect(d.negotiate([])).toBeUndefined();
+		});
+	});
+
 	describe('detectOnBarePath', () => {
 		const make = (detect: boolean) =>
 			createDialect({

@@ -75,6 +75,96 @@ describe('reactivity', () => {
 		expect(document.documentElement.dir).toBe('ltr');
 	});
 
+	it('neither reads nor writes the cookie when strategy leaves it out', () => {
+		document.cookie = 'dialect=ru;path=/';
+		const d = createDialect({ messages, defaultLocale: 'en', strategy: ['default'] });
+		expect(d.getLocale()).toBe('en');
+
+		document.cookie = 'dialect=;path=/;max-age=0';
+		d.setLocale('ru');
+		expect(document.documentElement.lang).toBe('ru');
+		expect(document.cookie).not.toContain('dialect=');
+	});
+
+	it('takes the locale from a custom source, matched like a language list', () => {
+		const d = createDialect({
+			messages,
+			defaultLocale: 'en',
+			strategy: [{ get: () => 'ru-RU' }, 'default']
+		});
+		expect(d.getLocale()).toBe('ru');
+	});
+
+	it('falls through a custom source that returns nothing, an unknown locale, or has no get', () => {
+		vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['ru']);
+		for (const source of [{ get: () => null }, { get: () => undefined }, { get: () => 'fr' }, {}]) {
+			const d = createDialect({ messages, defaultLocale: 'en', strategy: [source, 'navigator'] });
+			expect(d.getLocale()).toBe('ru');
+		}
+	});
+
+	it('setLocale stores the locale in every source that can, wherever it sits in the chain', () => {
+		const first = { get: () => 'en', set: vi.fn() };
+		const last = { set: vi.fn() };
+		const d = createDialect({ messages, defaultLocale: 'en', strategy: [first, 'cookie', last] });
+		d.setLocale('ru');
+
+		expect(first.set).toHaveBeenCalledWith('ru');
+		expect(last.set).toHaveBeenCalledWith('ru');
+		expect(document.cookie).toContain('dialect=ru');
+	});
+
+	it('a source that fails to store neither throws nor stops the others', async () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		const after = { set: vi.fn() };
+		const d = createDialect({
+			messages,
+			defaultLocale: 'en',
+			strategy: [
+				{
+					set: () => {
+						throw new Error('disk full');
+					}
+				},
+				{ set: () => Promise.reject(new Error('denied')) },
+				after
+			]
+		});
+
+		expect(() => d.setLocale('ru')).not.toThrow();
+		expect(d.getLocale()).toBe('ru');
+		expect(after.set).toHaveBeenCalledWith('ru');
+		await Promise.resolve();
+		await Promise.resolve();
+		expect(warn).toHaveBeenCalledTimes(2);
+	});
+
+	it('setLocale with persist: false switches without storing anywhere', () => {
+		const source = { set: vi.fn() };
+		const d = createDialect({ messages, defaultLocale: 'en', strategy: [source, 'cookie'] });
+		d.setLocale('ru', { persist: false });
+
+		expect(d.getLocale()).toBe('ru');
+		expect(document.documentElement.lang).toBe('ru');
+		expect(source.set).not.toHaveBeenCalled();
+		expect(document.cookie).not.toContain('dialect=');
+	});
+
+	it('onLocaleChange hears a persist: false switch, which stores nothing', () => {
+		const d = createDialect({ messages, defaultLocale: 'en', strategy: ['default'] });
+		const listener = vi.fn();
+		d.onLocaleChange(listener);
+		d.setLocale('ru', { persist: false });
+		expect(listener).toHaveBeenCalledWith('ru');
+	});
+
+	it('does not store anything when setLocale rejects an unknown locale', () => {
+		vi.spyOn(console, 'warn').mockImplementation(() => {});
+		const source = { set: vi.fn() };
+		createDialect({ messages, defaultLocale: 'en', strategy: [source] }).setLocale('fr');
+		expect(source.set).not.toHaveBeenCalled();
+	});
+
 	it('setLocale honours a custom cookie name', () => {
 		createDialect({ messages, defaultLocale: 'en', cookie: 'lang' }).setLocale('ru');
 

@@ -2,6 +2,28 @@
 
 All notable, user-visible changes to `svelte-dialect`.
 
+## Unreleased (0.2.0)
+
+- **Changed:** the locale cookie is read and written only while `strategy`
+  includes `'cookie'`. A strategy without it used to have `setLocale` (and,
+  with `detectOnBarePath`, `handle`) write a cookie nothing read; now it
+  writes none.
+- A `strategy` entry can be an object `{ get?, set? }`, a locale source of
+  your own (`localStorage`, a desktop app's settings). `get` joins the lookup
+  chain and is matched like a language list (`de-AT` finds `de`); `set` is
+  called by every `setLocale`. Browser only. The type is exported as
+  `CustomLocaleSource`.
+- `setLocale(locale, { persist: false })` switches without storing the
+  locale: no cookie, no `set`. For a locale the app derived, such as the
+  system language read at startup.
+- `createDialect` returns `onLocaleChange(listener)`: a subscription to every
+  change of the active locale, whatever caused it, for code outside Svelte's
+  reactivity. Returns an unsubscribe function.
+- `createDialect` returns `negotiate(tags)`: the offered locale that best
+  matches a tag or a preference list, for a locale that arrives
+  asynchronously, such as the OS language from `@tauri-apps/plugin-os`.
+- New docs page: desktop apps and a Tauri recipe.
+
 ## 0.1.1
 
 - `npx sv add svelte-dialect` imports `#lib/i18n.ts` in the hooks of a

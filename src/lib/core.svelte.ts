@@ -36,7 +36,8 @@ export type DialectOptions = {
 	locales?: string[];
 	/**
 	 * The cookie that persists the locale: a name, or a full shape. Defaults: name `'dialect'`,
-	 * `maxAge` 400 days (the ceiling Chrome enforces), path `/`, `samesite=lax`.
+	 * `maxAge` 400 days (the ceiling Chrome enforces), path `/`, `samesite=lax`. Only used while
+	 * `strategy` includes `'cookie'`: without it nothing reads or writes the cookie.
 	 */
 	cookie?: string | CookieOptions;
 	/** Called by `loadTranslations` for namespaces that aren't loaded yet. */
@@ -72,11 +73,13 @@ export type DialectOptions = {
 	 */
 	detectOnBarePath?: boolean;
 	/**
-	 * Where the locale is looked for, first match wins. Sources that don't apply to the current side
-	 * are skipped: `header` only exists on the server, `lang` and `navigator` only in the browser.
+	 * Where the locale is looked for, first match wins, and where `setLocale` stores it: every
+	 * source that can store it does. Sources that don't apply to the current side are skipped:
+	 * `header` only exists on the server, `lang` and `navigator` only in the browser. An object is
+	 * a source of your own, see `CustomLocaleSource`.
 	 * Default: `['url', 'cookie', 'lang', 'header', 'navigator', 'default']`.
 	 */
-	strategy?: LocaleSource[];
+	strategy?: (LocaleSource | CustomLocaleSource)[];
 	/**
 	 * Wrap interpolated values in Unicode bidi isolates, so a left-to-right name inside a
 	 * right-to-left sentence doesn't visually reorder it. Off by default: with LTR-only locales the
@@ -173,6 +176,25 @@ export type DialectConfig = {
  * - `default` — `defaultLocale`, always matches, so nothing after it is ever consulted
  */
 export type LocaleSource = 'url' | 'cookie' | 'lang' | 'header' | 'navigator' | 'default';
+
+/**
+ * A `strategy` entry of your own: a place the locale is read from, written to, or both, such as
+ * `localStorage`, a desktop app's settings, or a sync to native code. Browser only — the server
+ * neither reads nor writes it.
+ */
+export type CustomLocaleSource = {
+	/**
+	 * The stored locale, or nothing to fall through to the next source. Called while the locale is
+	 * resolved: at startup and after a URL-driven navigation, not on every `getLocale()`. Matched
+	 * like a language list, so `de-AT` finds `de`.
+	 */
+	get?: () => string | null | undefined;
+	/**
+	 * Called by every `setLocale` with the new locale, whatever position the source has in
+	 * `strategy`. A throw or a rejected promise is logged and doesn't stop the switch.
+	 */
+	set?: (locale: string) => void | Promise<void>;
+};
 
 const DEFAULT_STRATEGY: LocaleSource[] = [
 	'url',
@@ -342,7 +364,8 @@ export function createDialect<
 	const functions: Record<string, DialectFunction> = { ...DraftFunctions, ...extraFunctions };
 
 	const cookieConfig = typeof cookieOption === 'string' ? { name: cookieOption } : cookieOption;
-	const cookie = cookieConfig.name ?? 'dialect';
+	/** Undefined unless `strategy` has `'cookie'`: a cookie nobody reads is never written either. */
+	const cookie = strategy.includes('cookie') ? (cookieConfig.name ?? 'dialect') : undefined;
 	const cookieMaxAge = cookieConfig.maxAge ?? 60 * 60 * 24 * 400;
 	/** The attribute tail shared by every write of the locale cookie. */
 	const cookieAttributes = [
@@ -356,7 +379,7 @@ export function createDialect<
 	// A typo in a strategy entry would otherwise be skipped without a trace — TypeScript catches it,
 	// plain JavaScript doesn't.
 	for (const source of strategy) {
-		if (!DEFAULT_STRATEGY.includes(source)) {
+		if (typeof source === 'string' && !DEFAULT_STRATEGY.includes(source)) {
 			console.warn(`svelte-dialect: unknown strategy source "${source}", it will be ignored`);
 		}
 	}
@@ -503,14 +526,20 @@ export function createDialect<
 	const inBrowser = () => typeof document !== 'undefined';
 
 	const savedCookie = (): string | undefined =>
-		!inBrowser()
+		!cookie || !inBrowser()
 			? undefined
 			: document.cookie
 					.split('; ')
 					.find((c) => c.startsWith(`${cookie}=`))
 					?.slice(cookie.length + 1);
 
-	const fromSource = (source: LocaleSource, signals: Signals): string | undefined => {
+	const fromSource = (
+		source: NonNullable<DialectOptions['strategy']>[number],
+		signals: Signals
+	): string | undefined => {
+		// browser only, like navigator: on the server it couldn't see the request anyway, and the
+		// usual body (localStorage, a desktop app's settings) doesn't exist there
+		if (typeof source !== 'string') return inBrowser() ? negotiate(source.get?.()) : undefined;
 		switch (source) {
 			case 'url': {
 				if (!routing) return undefined;
@@ -541,7 +570,7 @@ export function createDialect<
 	/** Walks `strategy` and takes the first source that names a locale we actually have. */
 	const resolveLocale = (signals: Signals = {}, skip?: Set<LocaleSource>): string => {
 		for (const source of strategy) {
-			if (skip?.has(source)) continue;
+			if (typeof source === 'string' && skip?.has(source)) continue;
 			const found = fromSource(source, signals);
 			// defaultLocale is accepted even when the catalog is empty, so a misconfigured glob still boots
 			if (found && (found === defaultLocale || locales.includes(found))) return found;
@@ -585,6 +614,29 @@ export function createDialect<
 	// e.g. we resolved it from a cookie on a static host, where every document says the default
 	syncDocument(locale);
 
+	// eslint-disable-next-line svelte/prefer-svelte-reactivity -- subscriber list, never rendered
+	const listeners = new Set<(locale: string) => void>();
+
+	/**
+	 * Every change of the active locale goes through here — setLocale, the URL resync, configure —
+	 * so `onLocaleChange` subscribers hear about all of them, not just the ones a user picked.
+	 */
+	const changeLocale = (next: string) => {
+		// untracked: the URL resync calls this from inside an effect that must not depend on `locale`
+		const previous = untrack(() => locale);
+		locale = next;
+		// lang and dir move together, or a static site switched to an RTL locale stays ltr
+		syncDocument(next);
+		if (next === previous) return;
+		for (const listener of listeners) {
+			try {
+				listener(next);
+			} catch (error) {
+				console.warn('svelte-dialect: an onLocaleChange listener threw', error);
+			}
+		}
+	};
+
 	// A plain `<a href="/ru/...">` a consumer's own template renders is invisible to `setLocale` —
 	// SvelteKit's client router navigates it without ever calling into this module, so `locale` was
 	// left stale until something else happened to touch it. `page.url` (from `$app/state`, injected
@@ -618,10 +670,7 @@ export function createDialect<
 				// before SvelteKit's client router has run at all, `page.url` isn't a real path yet
 				if (!pathname.startsWith('/')) return;
 				const found = resolveLocale({ pathname }, skipLang);
-				if (found !== untrack(() => locale)) {
-					locale = found;
-					syncDocument(found);
-				}
+				if (found !== untrack(() => locale)) changeLocale(found);
 			});
 		});
 	}
@@ -893,18 +942,32 @@ export function createDialect<
 	const formatDate = (value: Date | number, options?: Intl.DateTimeFormatOptions): string =>
 		formatterFor('d', options, (loc) => new Intl.DateTimeFormat(loc, options)).format(value);
 
-	const setLocale = (next: string, options?: { reload?: boolean }) => {
+	/**
+	 * Switches the locale. `persist: false` skips storing it (the cookie and every source's `set`):
+	 * for applying a locale the app derived rather than one the user picked, such as the system
+	 * language read at startup, which shouldn't be pinned as a choice.
+	 */
+	const setLocale = (next: string, options?: { reload?: boolean; persist?: boolean }) => {
 		// defaultLocale stays settable even with no catalog, so a misconfigured glob can't warn per request
 		if (next !== defaultLocale && !locales.includes(next)) {
 			console.warn(`svelte-dialect: unknown locale "${next}", keeping "${locale}"`);
 			return;
 		}
-		locale = next;
+		changeLocale(next);
+		const persist = options?.persist ?? true;
 		if (typeof document !== 'undefined') {
-			document.cookie = `${cookie}=${next};${cookieAttributes}`;
-			// lang and dir move together, or a static site switched to an RTL locale stays ltr
-			syncDocument(next);
-
+			if (cookie && persist) document.cookie = `${cookie}=${next};${cookieAttributes}`;
+			for (const source of strategy) {
+				if (!persist || typeof source === 'string' || !source.set) continue;
+				// one failing store (a full disk, a denied permission) must not cost the others their write
+				const failed = (error: unknown) =>
+					console.warn(`svelte-dialect: a strategy source failed to store "${next}"`, error);
+				try {
+					Promise.resolve(source.set(next)).catch(failed);
+				} catch (error) {
+					failed(error);
+				}
+			}
 			// With the locale in the URL, switching means going to the other address — otherwise the
 			// address bar keeps the old prefix while the content changes underneath it. A full
 			// navigation on purpose: the server re-negotiates and document, URL and runtime agree.
@@ -965,8 +1028,7 @@ export function createDialect<
 		// The locale resolved at init may have just been configured away; leaving it in place would
 		// strand t() and getLocale() on a locale the app no longer offers.
 		if (locale !== defaultLocale && next.length && !next.includes(locale)) {
-			locale = defaultLocale;
-			syncDocument(defaultLocale);
+			changeLocale(defaultLocale);
 		}
 	};
 
@@ -1018,7 +1080,7 @@ export function createDialect<
 	// language to another.
 	const varyOn = [
 		...(strategy.includes('header') ? ['accept-language'] : []),
-		...(strategy.includes('cookie') ? ['cookie'] : [])
+		...(cookie ? ['cookie'] : [])
 	];
 
 	// route-relative on purpose: SvelteKit prepends `paths.base` to every prerender entry.
@@ -1032,6 +1094,7 @@ export function createDialect<
 			: staticEntries(paths, { locales: [], defaultLocale });
 
 	const handle: Handle = async ({ event, resolve }) => {
+		const savedLocale = () => (cookie ? event.cookies.get(cookie) : undefined);
 		const fromUrl = routing ? splitPath(event.url.pathname) : undefined;
 
 		// The default locale has exactly one address, so /de-DE/about is a detour back to /about —
@@ -1046,7 +1109,7 @@ export function createDialect<
 			// With bare-path detection on, a prefix refreshes the cookie (below) — this one too, or a
 			// `ru` cookie would bounce the bare address straight on to /ru. Written by hand: Kit only
 			// adds `event.cookies` to responses that went through resolve().
-			if (detectOnBarePath && event.cookies.get(cookie) !== defaultLocale) {
+			if (cookie && detectOnBarePath && savedLocale() !== defaultLocale) {
 				headers.append('set-cookie', `${cookie}=${defaultLocale};${cookieAttributes}`);
 			}
 			return new Response(null, { status: 308, headers });
@@ -1057,7 +1120,7 @@ export function createDialect<
 		// from changing. Vary because the answer may hinge on Accept-Language.
 		if (detectOnBarePath && fromUrl && !fromUrl.locale && isDocument) {
 			const detected = resolveLocale({
-				cookie: event.cookies.get(cookie),
+				cookie: savedLocale(),
 				header: event.request.headers.get('accept-language')
 			});
 			if (detected !== defaultLocale) {
@@ -1071,7 +1134,7 @@ export function createDialect<
 		// The other half of the same contract: a prefixed URL is the stronger signal, so it
 		// refreshes the cookie — otherwise the very next bare-path visit would bounce the visitor
 		// back to the cookie's old language.
-		if (detectOnBarePath && fromUrl?.locale && fromUrl.locale !== event.cookies.get(cookie)) {
+		if (cookie && detectOnBarePath && fromUrl?.locale && fromUrl.locale !== savedLocale()) {
 			event.cookies.set(cookie, fromUrl.locale, {
 				path: '/',
 				maxAge: cookieMaxAge,
@@ -1085,7 +1148,7 @@ export function createDialect<
 		const loc = resolveLocale({
 			// only the `url` source reads this, and it is inert without routing
 			pathname: routing ? event.url.pathname : undefined,
-			cookie: event.cookies.get(cookie),
+			cookie: savedLocale(),
 			header: event.request.headers.get('accept-language')
 		});
 		// Not written to the shared `locale`: on a server that is one value for every request, so
@@ -1143,6 +1206,25 @@ export function createDialect<
 		/** `'rtl'` or `'ltr'` for a locale — the current one unless you name another. */
 		getTextDirection: (target?: string) => direction(target ?? requestLocale() ?? locale),
 		setLocale,
+		/**
+		 * Calls `listener` with the new locale whenever the active one changes, whatever changed it:
+		 * `setLocale` (with or without `persist`), a URL-driven navigation under routing, or
+		 * `configure` dropping the current locale. Not called for the locale resolved at startup —
+		 * read `getLocale()` when you subscribe. For code outside Svelte's reactivity (a plain
+		 * module, a native bridge); components can simply read `getLocale()`. Returns a function that
+		 * unsubscribes. A listener that throws is logged and doesn't stop the others.
+		 */
+		onLocaleChange: (listener: (locale: string) => void) => {
+			listeners.add(listener);
+			return () => void listeners.delete(listener);
+		},
+		/**
+		 * The offered locale that best matches a tag or a preference list (`'de-AT'`,
+		 * `navigator.languages`, an `Accept-Language` value), or `undefined` when none does. The same
+		 * matching the built-in sources use, for a locale that arrives asynchronously.
+		 */
+		negotiate: (tags: string | readonly string[]) =>
+			negotiate(typeof tags === 'string' ? tags : tags.join(',')),
 		configure,
 		/** The selectable locales. A live view: `configure` rewrites this array in place. */
 		locales,

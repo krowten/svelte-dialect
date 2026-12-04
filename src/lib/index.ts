@@ -5,6 +5,7 @@ export {
 	type DialectFunction,
 	type MessageLoader,
 	type LocaleSource,
+	type CustomLocaleSource,
 	type RichPart,
 	type CookieOptions
 } from './core.svelte.js';
