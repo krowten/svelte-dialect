@@ -45,17 +45,17 @@
 		<p class={p}>
 			{#if name === 'typegen'}
 				<Rich parts={formatParts('cli:typegen_lead')}>
-					{#snippet typed(children)}<a class={linkClass} href={localizeHref('/typed-keys')}
-							>{@render children()}</a
-						>{/snippet}
+					{#snippet typed(children)}<a class={linkClass} href={localizeHref('/typed-keys')}>
+							{@render children()}
+						</a>{/snippet}
 				</Rich>
 			{:else if name === 'check'}
 				{t('cli:check_lead')}
 			{:else}
 				<Rich parts={formatParts('cli:migrate_lead')}>
-					{#snippet guide(children)}<a class={linkClass} href={localizeHref('/migrate')}
-							>{@render children()}</a
-						>{/snippet}
+					{#snippet guide(children)}<a class={linkClass} href={localizeHref('/migrate')}>
+							{@render children()}
+						</a>{/snippet}
 				</Rich>
 			{/if}
 		</p>
@@ -79,14 +79,14 @@
 				{#each spec.flags as flag (flag.id)}
 					<tr id="{name}-{flag.id.replaceAll('_', '-')}" class="{tr} {row}">
 						<td class="{td} font-mono whitespace-nowrap">
-							<a class="hover:underline" href="#{name}-{flag.id.replaceAll('_', '-')}"
-								>{flag.flag}</a
-							>
+							<a class="hover:underline" href="#{name}-{flag.id.replaceAll('_', '-')}">
+								{flag.flag}
+							</a>
 						</td>
 						<td class="{td} {code} text-gray-500 dark:text-gray-400">{flag.default}</td>
-						<td class="{td} text-gray-600 max-lg:mt-1 dark:text-gray-300"
-							>{t(`cli:${name}_flag_${flag.id}`)}</td
-						>
+						<td class="{td} text-gray-600 max-lg:mt-1 dark:text-gray-300">
+							{t(`cli:${name}_flag_${flag.id}`)}
+						</td>
 					</tr>
 				{/each}
 			</tbody>
@@ -104,9 +104,9 @@
 				{#each spec.exits as exit (exit.id)}
 					<tr class={tr}>
 						<td class="{td} {code} w-16">{exit.code}</td>
-						<td class="{td} text-gray-600 max-lg:mt-1 dark:text-gray-300"
-							>{t(`cli:${name}_exit_${exit.id}`)}</td
-						>
+						<td class="{td} text-gray-600 max-lg:mt-1 dark:text-gray-300">
+							{t(`cli:${name}_exit_${exit.id}`)}
+						</td>
 					</tr>
 				{/each}
 			</tbody>

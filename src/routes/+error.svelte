@@ -12,7 +12,7 @@
 	{page.status === 404 ? t('common:error.not_found') : t('common:error.failed')}
 </h1>
 <p class="mt-3 text-gray-600 dark:text-gray-300">
-	<a class="text-gray-900 underline dark:text-gray-100" href={localizeHref('/')}
-		>{t('common:error.home')}</a
-	>
+	<a class="text-gray-900 underline dark:text-gray-100" href={localizeHref('/')}>
+		{t('common:error.home')}
+	</a>
 </p>

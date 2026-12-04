@@ -26,8 +26,10 @@
 		<Rich parts={formatParts('rich-text:cta')}>
 			{#snippet link(children, options)}<a
 					class="text-gray-900 underline dark:text-gray-100"
-					href={internal(options.to)}>{@render children()}</a
-				>{/snippet}
+					href={internal(options.to)}
+				>
+					{@render children()}
+				</a>{/snippet}
 		</Rich>
 	</p>
 	<CodeBlock class="mt-3" sample={data.messageCode} />
@@ -42,8 +44,10 @@
 			{#snippet b(children)}<strong>{@render children()}</strong>{/snippet}
 			{#snippet link(children, options)}<a
 					class="text-gray-900 underline dark:text-gray-100"
-					href={internal(options.to)}>{@render children()}</a
-				>{/snippet}
+					href={internal(options.to)}
+				>
+					{@render children()}
+				</a>{/snippet}
 		</Rich>
 	</p>
 </section>

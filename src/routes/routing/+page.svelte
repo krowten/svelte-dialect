@@ -36,9 +36,9 @@
 		<CodeBlock sample={data.wiringCode} />
 		<CodeBlock sample={data.rerouteCode} />
 	</div>
-	<Callout class="mt-3" tone="note" title={t('common:callout.note')}
-		>{t('routing:url_text')}</Callout
-	>
+	<Callout class="mt-3" tone="note" title={t('common:callout.note')}>
+		{t('routing:url_text')}
+	</Callout>
 </section>
 
 <section class="mt-10">

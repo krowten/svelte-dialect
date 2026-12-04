@@ -20,6 +20,8 @@
 	<a
 		href="#{id}"
 		class="ml-1 rounded px-1 text-gray-500 no-underline opacity-0 group-hover:opacity-100 hover:text-gray-900 focus-visible:opacity-100 dark:text-gray-400 dark:hover:text-gray-100 pointer-coarse:opacity-100"
-		aria-label={t('common:heading.permalink', { title: text })}>#</a
+		aria-label={t('common:heading.permalink', { title: text })}
 	>
+		#
+	</a>
 </svelte:element>

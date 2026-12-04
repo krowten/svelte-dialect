@@ -45,31 +45,38 @@
 	<a
 		class="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700 dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-gray-300"
 		href={localizeHref('/setup')}
-		data-testid="cta-setup">{t('home:cta_setup')}</a
+		data-testid="cta-setup"
 	>
+		{t('home:cta_setup')}
+	</a>
 	<a
 		class="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium hover:border-gray-500 dark:border-gray-700 dark:hover:border-gray-500"
 		href={localizeHref('/api')}
-		data-testid="cta-api">{t('home:cta_api')}</a
+		data-testid="cta-api"
 	>
+		{t('home:cta_api')}
+	</a>
 </div>
 <p class="mt-6 text-gray-500 dark:text-gray-400">{t('home:lead')}</p>
 <!-- MF2 markup rendered through snippets: the link and the emphasis live in the translation -->
 <p class="mt-2 text-gray-500 dark:text-gray-400" data-testid="rich">
 	<Rich parts={formatParts('home:rich')}>
-		{#snippet mf2(children)}<em
-				><a
+		{#snippet mf2(children)}<em>
+				<a
 					class="text-gray-900 underline dark:text-gray-100"
 					href="https://messageformat.unicode.org/"
 					target="_blank"
 					rel="noopener noreferrer"
-					>{@render children()}<span class="sr-only"> {t('common:new_tab')}</span></a
-				></em
-			>{/snippet}
+				>
+					{@render children()}<span class="sr-only"> {t('common:new_tab')}</span>
+				</a>
+			</em>{/snippet}
 		{#snippet link(children)}<a
 				class="text-gray-900 underline dark:text-gray-100"
-				href={localizeHref('/rich-text')}>{@render children()}</a
-			>{/snippet}
+				href={localizeHref('/rich-text')}
+			>
+				{@render children()}
+			</a>{/snippet}
 	</Rich>
 </p>
 
@@ -83,8 +90,10 @@
 	</div>
 	<a
 		class="mt-4 inline-block font-medium text-gray-900 underline dark:text-gray-100"
-		href={localizeHref('/setup')}>{t('home:quickstart_more')} →</a
+		href={localizeHref('/setup')}
 	>
+		{t('home:quickstart_more')} →
+	</a>
 </section>
 
 <section class="mt-12">
@@ -126,9 +135,9 @@
 		>
 			<h3 class="font-medium">{t('home:card_setup_title')}</h3>
 			<p class="mt-1 text-sm text-gray-600 dark:text-gray-300">{t('home:card_setup_text')}</p>
-			<span class="mt-2 inline-block text-sm text-gray-900 underline dark:text-gray-100"
-				>{t('home:open')}</span
-			>
+			<span class="mt-2 inline-block text-sm text-gray-900 underline dark:text-gray-100">
+				{t('home:open')}
+			</span>
 		</a>
 
 		<a
@@ -137,9 +146,9 @@
 		>
 			<h3 class="font-medium">{t('home:card_messages_title')}</h3>
 			<p class="mt-1 text-sm text-gray-600 dark:text-gray-300">{t('home:card_messages_text')}</p>
-			<span class="mt-2 inline-block text-sm text-gray-900 underline dark:text-gray-100"
-				>{t('home:open')}</span
-			>
+			<span class="mt-2 inline-block text-sm text-gray-900 underline dark:text-gray-100">
+				{t('home:open')}
+			</span>
 		</a>
 
 		<a
@@ -148,9 +157,9 @@
 		>
 			<h3 class="font-medium">{t('home:card_routing_title')}</h3>
 			<p class="mt-1 text-sm text-gray-600 dark:text-gray-300">{t('home:card_routing_text')}</p>
-			<span class="mt-2 inline-block text-sm text-gray-900 underline dark:text-gray-100"
-				>{t('home:open')}</span
-			>
+			<span class="mt-2 inline-block text-sm text-gray-900 underline dark:text-gray-100">
+				{t('home:open')}
+			</span>
 		</a>
 	</div>
 </section>

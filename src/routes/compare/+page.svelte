@@ -126,15 +126,15 @@
 		<tbody class="max-lg:block">
 			{#each libs as lib (lib.id)}
 				<tr class={tr}>
-					<td class="{td} font-mono font-medium whitespace-nowrap text-gray-900 dark:text-gray-100"
-						>{lib.name}</td
-					>
+					<td class="{td} font-mono font-medium whitespace-nowrap text-gray-900 dark:text-gray-100">
+						{lib.name}
+					</td>
 					{#each table1 as col (col)}
-						<td class={td}
-							><span class={label}>{t(`compare:col_${col}`)}: </span>{t(
+						<td class={td}>
+							<span class={label}>{t(`compare:col_${col}`)}: </span>{t(
 								`compare:t1_${lib.id}_${col}`
-							)}</td
-						>
+							)}
+						</td>
 					{/each}
 				</tr>
 			{/each}
@@ -156,17 +156,17 @@
 		<tbody class="max-lg:block">
 			{#each libs as lib (lib.id)}
 				<tr class={tr}>
-					<td class="{td} font-mono font-medium whitespace-nowrap text-gray-900 dark:text-gray-100"
-						>{lib.name}</td
-					>
+					<td class="{td} font-mono font-medium whitespace-nowrap text-gray-900 dark:text-gray-100">
+						{lib.name}
+					</td>
 					{#each table2 as col (col)}
-						<td class={td}
-							><span class={label}>{t(`compare:col_${col}`)}: </span>{t(
+						<td class={td}>
+							<span class={label}>{t(`compare:col_${col}`)}: </span>{t(
 								`compare:t2_${lib.id}_${col}`,
 								// only the release cell has a placeholder; the others ignore it
 								{ version: pkg.version }
-							)}</td
-						>
+							)}
+						</td>
 					{/each}
 				</tr>
 			{/each}
@@ -194,11 +194,11 @@
 				<span class="font-mono">{source.name}</span>:
 				{#each source.links as href, i (href)}
 					{#if i > 0},
-					{/if}<a class={link} {href} target="_blank" rel="noopener noreferrer"
-						>{href.replace('https://', '').replace(/\/$/, '')}<span class="sr-only">
-							{t('common:new_tab')}</span
-						></a
-					>
+					{/if}<a class={link} {href} target="_blank" rel="noopener noreferrer">
+						{href.replace('https://', '').replace(/\/$/, '')}<span class="sr-only">
+							{t('common:new_tab')}
+						</span>
+					</a>
 				{/each}
 			</li>
 		{/each}

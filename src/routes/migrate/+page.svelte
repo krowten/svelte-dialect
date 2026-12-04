@@ -33,8 +33,9 @@
 			{#each rows as row (row.id)}
 				<tr class={tr}>
 					<td class="{td} {code}">{row.from}</td>
-					<td class="{td} {code} text-gray-500 dark:text-gray-400">{row.to ?? t('migrate:none')}</td
-					>
+					<td class="{td} {code} text-gray-500 dark:text-gray-400">
+						{row.to ?? t('migrate:none')}
+					</td>
 					<td class="{td} {note}">{t(`migrate:${prefix}${row.id}`)}</td>
 				</tr>
 			{/each}
@@ -79,9 +80,9 @@
 	<CodeBlock class="mt-3" sample={data.dryRunCode} />
 	<p class={p}>
 		<Rich parts={formatParts('migrate:run_flags')}>
-			{#snippet cli(children)}<a class={linkClass} href={localizeHref('/cli')}
-					>{@render children()}</a
-				>{/snippet}
+			{#snippet cli(children)}<a class={linkClass} href={localizeHref('/cli')}>
+					{@render children()}
+				</a>{/snippet}
 		</Rich>
 	</p>
 	<p class={p}>{t('migrate:run_safe')}</p>
@@ -140,9 +141,9 @@
 	<CodeBlock class="mt-3" sample={data.nestingCode} />
 	<p class={p}>
 		<Rich parts={formatParts('migrate:hand_html')}>
-			{#snippet rich(children)}<a class={linkClass} href={localizeHref('/rich-text')}
-					>{@render children()}</a
-				>{/snippet}
+			{#snippet rich(children)}<a class={linkClass} href={localizeHref('/rich-text')}>
+					{@render children()}
+				</a>{/snippet}
 		</Rich>
 	</p>
 
@@ -165,9 +166,9 @@
 	</div>
 	<p class={p}>
 		<Rich parts={formatParts('migrate:si_hooks')}>
-			{#snippet setup(children)}<a class={linkClass} href={localizeHref('/setup')}
-					>{@render children()}</a
-				>{/snippet}
+			{#snippet setup(children)}<a class={linkClass} href={localizeHref('/setup')}>
+					{@render children()}
+				</a>{/snippet}
 		</Rich>
 	</p>
 	<p class={p}>{t('migrate:si_component_text')}</p>
@@ -192,9 +193,9 @@
 	</div>
 	<p class={p}>
 		<Rich parts={formatParts('migrate:verify_after')}>
-			{#snippet typed(children)}<a class={linkClass} href={localizeHref('/typed-keys')}
-					>{@render children()}</a
-				>{/snippet}
+			{#snippet typed(children)}<a class={linkClass} href={localizeHref('/typed-keys')}>
+					{@render children()}
+				</a>{/snippet}
 		</Rich>
 	</p>
 </section>
@@ -203,18 +204,18 @@
 	<Heading level={2} id="next" text={t('migrate:next_title')} />
 	<p class={p}>
 		<Rich parts={formatParts('migrate:next_text')}>
-			{#snippet messages(children)}<a class={linkClass} href={localizeHref('/messages')}
-					>{@render children()}</a
-				>{/snippet}
-			{#snippet sources(children)}<a class={linkClass} href={localizeHref('/sources')}
-					>{@render children()}</a
-				>{/snippet}
-			{#snippet routing(children)}<a class={linkClass} href={localizeHref('/routing')}
-					>{@render children()}</a
-				>{/snippet}
-			{#snippet compare(children)}<a class={linkClass} href={localizeHref('/compare')}
-					>{@render children()}</a
-				>{/snippet}
+			{#snippet messages(children)}<a class={linkClass} href={localizeHref('/messages')}>
+					{@render children()}
+				</a>{/snippet}
+			{#snippet sources(children)}<a class={linkClass} href={localizeHref('/sources')}>
+					{@render children()}
+				</a>{/snippet}
+			{#snippet routing(children)}<a class={linkClass} href={localizeHref('/routing')}>
+					{@render children()}
+				</a>{/snippet}
+			{#snippet compare(children)}<a class={linkClass} href={localizeHref('/compare')}>
+					{@render children()}
+				</a>{/snippet}
 		</Rich>
 	</p>
 </section>

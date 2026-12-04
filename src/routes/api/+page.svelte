@@ -41,9 +41,9 @@
 						<span class="block text-xs text-gray-500 dark:text-gray-400">{item.from}</span>
 					</td>
 					<td class="{td} {code} text-gray-500 dark:text-gray-400">{item.signature}</td>
-					<td class="{td} text-gray-600 max-lg:mt-1 dark:text-gray-300"
-						>{t(`api:row_${item.key}`)}</td
-					>
+					<td class="{td} text-gray-600 max-lg:mt-1 dark:text-gray-300">
+						{t(`api:row_${item.key}`)}
+					</td>
 				</tr>
 			{/each}
 		</tbody>
@@ -65,9 +65,9 @@
 				<tr id={item.name} class="{tr} {row}">
 					<td class="{td} font-mono"><a class={rowLink} href="#{item.name}">{item.name}</a></td>
 					<td class="{td} {code} text-gray-500 dark:text-gray-400">{item.signature}</td>
-					<td class="{td} text-gray-600 max-lg:mt-1 dark:text-gray-300"
-						>{t(`api:row_${item.name}`)}</td
-					>
+					<td class="{td} text-gray-600 max-lg:mt-1 dark:text-gray-300">
+						{t(`api:row_${item.name}`)}
+					</td>
 				</tr>
 			{/each}
 		</tbody>
@@ -89,9 +89,9 @@
 				<tr id="opt-{item.name}" class="{tr} {row}">
 					<td class="{td} font-mono"><a class={rowLink} href="#opt-{item.name}">{item.name}</a></td>
 					<td class="{td} {code} text-gray-500 dark:text-gray-400">{item.default}</td>
-					<td class="{td} text-gray-600 max-lg:mt-1 dark:text-gray-300"
-						>{t(`api:row_opt_${item.name}`)}</td
-					>
+					<td class="{td} text-gray-600 max-lg:mt-1 dark:text-gray-300">
+						{t(`api:row_opt_${item.name}`)}
+					</td>
 				</tr>
 			{/each}
 		</tbody>

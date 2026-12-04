@@ -38,8 +38,10 @@
 		<Rich parts={formatParts('typed-keys:cli_lead')}>
 			{#snippet cli(children)}<a
 					class="text-gray-900 underline dark:text-gray-100"
-					href={localizeHref('/cli')}>{@render children()}</a
-				>{/snippet}
+					href={localizeHref('/cli')}
+				>
+					{@render children()}
+				</a>{/snippet}
 		</Rich>
 	</p>
 	<CodeBlock class="mt-3" sample={data.cliCode} />

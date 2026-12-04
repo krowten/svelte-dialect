@@ -60,12 +60,12 @@
 	<Heading level={2} id="next" text={t('setup:next_title')} />
 	<p class="mt-2 text-gray-600 dark:text-gray-300">
 		<Rich parts={formatParts('setup:next_text')}>
-			{#snippet messages(children)}<a class={linkClass} href={localizeHref('/messages')}
-					>{@render children()}</a
-				>{/snippet}
-			{#snippet routing(children)}<a class={linkClass} href={localizeHref('/routing')}
-					>{@render children()}</a
-				>{/snippet}
+			{#snippet messages(children)}<a class={linkClass} href={localizeHref('/messages')}>
+					{@render children()}
+				</a>{/snippet}
+			{#snippet routing(children)}<a class={linkClass} href={localizeHref('/routing')}>
+					{@render children()}
+				</a>{/snippet}
 		</Rich>
 	</p>
 </section>
