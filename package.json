@@ -142,7 +142,7 @@
 	},
 	"overrides": {
 		"typescript": "^6.0.3",
-		"@types/node": "^22"
+		"@types/node": "^22.20.7"
 	},
 	"engines": {
 		"node": ">=22.17"

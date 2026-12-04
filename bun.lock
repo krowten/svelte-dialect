@@ -51,7 +51,7 @@
     },
   },
   "overrides": {
-    "@types/node": "^22",
+    "@types/node": "^22.20.7",
     "typescript": "^6.0.3",
   },
   "packages": {
