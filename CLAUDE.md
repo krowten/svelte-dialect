@@ -1,7 +1,7 @@
 # svelte-dialect
 
-Svelte 5 i18n library on MessageFormat 2, and the documentation site built with it. Setup, checks
-and pull-request conventions:
+Svelte 5 i18n library on MessageFormat 2, with its documentation and an end-to-end test app. Setup,
+checks and pull-request conventions:
 
 @CONTRIBUTING.md
 
@@ -10,11 +10,10 @@ and pull-request conventions:
 - `src/lib` is the package; `svelte-package` builds it into `dist/`. Public entry points:
   `index.ts` (core, plain Svelte), `kit.ts` (SvelteKit integration), `entries.ts` (prerender
   entries), `cli/` (the `svelte-dialect` binary: `typegen`, `check`, `migrate`).
-- Also in `src/lib` but excluded from the package by `files` in `package.json`: the site's own
-  instance `i18n.ts`, its `messages/` and `messages-lazy/`, and the generated `i18n-keys.d.ts`.
-  Library code must not import them.
-- `src/routes` is the docs site. It imports the library through the `#lib` subpath imports, the
-  same way a consumer would import the package.
+- `docs/<locale>/` is the documentation, built by svelte-edda (`svelte-edda.config.ts`): `en` is
+  the original, `ru` and `de` translations with the same file names. A change to user-facing
+  behaviour updates all three. `svelte-edda guide` prints the engine's writing conventions;
+  `bun run docs:check` validates links and anchors.
 - `e2e/app` is a small SvelteKit app that imports the package by name (symlinked by
   `e2e/link-package.mjs`, so it tests `dist/` and the exports map). `e2e/tests` drive two builds of
   it: static (prerendered, served like GitHub Pages by `e2e/static-server.mjs`) and adapter-node

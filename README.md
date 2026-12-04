@@ -209,16 +209,18 @@ The docs site has the full Tauri recipe on its _Desktop apps_ page.
 
 ## More
 
-The [docs site](https://krowten.github.io/svelte-dialect/) is the rest of the documentation — each
-page is real, working code, not prose about code:
+The [docs site](https://krowten.github.io/svelte-dialect/), in English, Russian and German, is the
+rest of the documentation:
 
 - **Loading messages** — build-time bundling, lazy per-namespace chunks, remote functions, `fetch`
 - **Locale in the URL** — the routing setup above, in full, plus prerendering and what a URL means
-- **Choosing the locale** — the lookup order, request isolation, locales decided at runtime
-- **Desktop apps** — Tauri and Electron: the locale in the app's settings, the system language
+- **Choosing the locale** — the lookup order, sources of your own, request isolation, runtime locales
 - **Rich text** — markup in translations, rendered through the `Rich` component
-- **Typed keys & CLI** — generating a key union, strict parameters, `typegen` / `check` / `migrate`
-- **API reference** — every export and every `createDialect` option, in one table
+- **Recipes** — hreflang and sitemaps, a signed-in user's language, the locale in server code
+- **Desktop apps** — Tauri and Electron: the locale in the app's settings, the system language
+- **Testing** and **Deployment** — unit and end-to-end tests, static hosts, servers and runtimes
+- **Typed keys**, **API reference**, **Errors** and **CLI reference** — every export, option,
+  warning, flag and exit code
 
 ## License
 

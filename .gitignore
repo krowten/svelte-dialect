@@ -6,9 +6,9 @@ node_modules
 .netlify
 .wrangler
 /.svelte-kit
-/build
-/build-node
 /dist
+# the docs site, built by svelte-edda
+/dist-docs
 
 # OS
 .DS_Store

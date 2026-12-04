@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for taking the time. Bug reports, docs fixes and translations of the docs site are all
+Thanks for taking the time. Bug reports, docs fixes and translations of the documentation are all
 welcome.
 
 ## Before you start
@@ -10,12 +10,14 @@ saves you from writing code that ends up not fitting the library.
 
 ## Setup
 
-The repository is both the library (`src/lib`) and its documentation site (`src/routes`). It uses
-[bun](https://bun.sh) and Node 22.17 or newer.
+The repository holds the library (`src/lib`), its documentation (`docs/`, built with
+[svelte-edda](https://www.npmjs.com/package/svelte-edda)) and the app the end-to-end tests drive
+(`e2e/app`). It uses [bun](https://bun.sh) and Node 22.17 or newer; the docs site needs Node 22.18
+or newer.
 
 ```sh
 bun install
-bun run dev        # the docs site, with the library loaded from source
+bun run docs:dev   # the documentation site, reloading as you edit docs/
 ```
 
 ## Checks
@@ -24,21 +26,24 @@ Run these before opening a pull request; CI runs the same:
 
 ```sh
 bun run lint       # prettier + eslint
-bun run check      # svelte-check
-bun run check:i18n # every t('…') key used in the site exists in every locale
+bun run check      # svelte-check on the library
+bun run check:e2e  # svelte-check on the e2e app, against the packaged types
+bun run check:i18n # every t('…') key in the e2e app exists in every locale
+bun run docs:check # broken links and anchors in docs/
 bun run test       # unit tests (node + browser) and the Playwright suite
 ```
 
-If you change messages, regenerate the key types with `bun run typegen` and commit the result. If
-you change the docs site, run `bun run build:docs` and commit `docs/`: it is the Markdown copy of
-the site that tools reading the repository use, and CI checks that it is current.
+If you change the e2e app's messages, regenerate its key types with `bun run typegen` and commit
+the result.
 
-## Translations of the docs site
+## Documentation
 
-Messages live in `src/lib/messages/<locale>/<namespace>.json` and
-`src/lib/messages-lazy/<locale>/<namespace>.json`. They are
-[MessageFormat 2](https://messageformat.unicode.org/): keep variables (`{$name}`), markup
-(`{#link}…{/link}`) and plural selectors intact, and keep the same keys as the English files.
+Pages are Markdown in `docs/<locale>/`, one folder per language with the same file names: `en` is
+the original, `ru` and `de` are translations. A change to English should reach the translations in
+the same pull request; if you can't translate it, say so and leave the page for a follow-up, and
+the site shows the English page there with a notice. The sidebar and header links are in
+`svelte-edda.config.ts`. Run `bunx svelte-edda guide` for the writing conventions the engine
+supports (alerts, steps, cards, tabs).
 
 ## Pull requests
 

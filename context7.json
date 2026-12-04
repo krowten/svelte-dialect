@@ -2,7 +2,7 @@
 	"$schema": "https://context7.com/schema/context7.json",
 	"projectTitle": "svelte-dialect",
 	"description": "i18n for Svelte 5 and SvelteKit 3 on MessageFormat 2 (MF2). The locale is a rune; on the server it is negotiated per request, from the URL prefix, a cookie or Accept-Language, and it can live in the URL without a [locale] route folder. Includes typed message keys from a CLI, lazy-loaded namespaces, markup in messages rendered through snippets, and migration from i18next and ICU.",
-	"folders": ["docs"],
+	"folders": ["docs/en"],
 	"excludeFiles": [
 		"CHANGELOG.md",
 		"LICENSE",
@@ -17,6 +17,9 @@
 		"Build internal links with localizeHref('/path') so they keep the locale prefix.",
 		"Messages are MessageFormat 2: variables are {$name}, plurals use .input/.match, markup is {#tag}…{/tag}. ICU or i18next syntax does not work; convert it with `svelte-dialect migrate`.",
 		"event.url and page.url keep the locale prefix (/de/admin); match routes and write access checks against route.id, which never has it.",
-		"Setup in an existing SvelteKit 3 project: npx sv add svelte-dialect."
+		"Setup in an existing SvelteKit 3 project: npx sv add svelte-dialect.",
+		"Without SvelteKit, import from 'svelte-dialect'; there are no hooks, and the dialect sets <html lang> and dir itself.",
+		"The locale cookie is read and written only while strategy includes 'cookie'. A strategy entry can be an object { get, set } for a store of your own (localStorage, a desktop app's settings).",
+		"To apply a locale the app derived (the system language at startup) without storing it as the user's choice, call setLocale(locale, { persist: false })."
 	]
 }

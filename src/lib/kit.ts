@@ -18,6 +18,8 @@ export const createDialect = ((options) =>
 		// pathname like '' throws in the 3.0 prereleases, which wanted a leading slash. Called at
 		// module init, which Kit runs outside the request store (hooks load at server init, page
 		// nodes before `handle`), so the default `paths.relative` can't make it relative.
-		base: resolve('/'),
+		// The cast: `resolve` is typed by the routes of the project being type-checked, and this
+		// repository has none, which makes even '/' an invalid argument here. Every app has it.
+		base: (resolve as (route: '/') => string)('/'),
 		...options
 	})) as typeof createCoreDialect;

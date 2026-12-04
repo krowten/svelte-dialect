@@ -23,22 +23,24 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
-      # vite and svelte-kit run under Node, and SvelteKit 3 needs 22.17+
+        with:
+          # each page's last-modified date and the sitemap come from the git history
+          fetch-depth: 0
+      # svelte-edda needs Node 22.18+
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
-      # served from https://<owner>.github.io/<repo>/, so every path needs the repo as its base
-      - run: bun run build:docs
+      # the base path (/svelte-dialect/) is set in svelte-edda.config.ts
+      - run: bun run docs:build
         env:
-          BASE_PATH: /${{ github.event.repository.name }}
           # Settings → Secrets and variables → Actions → Variables; empty means no meta tag
           GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: build
+          path: dist-docs
 
   deploy:
     needs: build

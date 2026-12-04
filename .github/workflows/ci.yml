@@ -31,14 +31,27 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
       - run: bun run lint
-      # the generated key types must match the messages they were generated from
-      - run: bun run typegen && git diff --exit-code src/lib/i18n-keys.d.ts
-      - run: bun run check:i18n
       - run: bun run check
       # the e2e fixture is a real consumer: its key types, its keys and its types against dist/
-      - run: bun run typegen:e2e && git diff --exit-code e2e/app/src/lib/i18n-keys.d.ts
-      - run: bun run check:i18n:e2e
+      - run: bun run typegen && git diff --exit-code e2e/app/src/lib/i18n-keys.d.ts
+      - run: bun run check:i18n
       - run: bun run check:e2e
+
+  # svelte-edda needs Node 22.18+, above the 22.17 the checks job pins for the library
+  docs:
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      # broken links and anchors, unknown components, untranslated sidebar names
+      - run: bun run docs:check
+      - run: bun run docs:build
 
   # The Playwright image ships the browsers with their system libraries, which
   # `playwright install --with-deps` would otherwise pull through apt on every run: half a minute on
@@ -60,10 +73,3 @@ jobs:
       # node and browser projects; the client one runs in Chromium
       - run: bun run test:unit -- --run
       - run: bun run test:e2e
-      # the docs site regenerates docs/ (scripts/markdown.ts); committed copies must match
-      - run: bun run build:docs
-      - name: docs/ is up to date
-        run: |
-          git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          git add -N docs
-          git diff --exit-code docs || { echo 'docs/ is stale: run bun run build:docs and commit it' >&2; exit 1; }

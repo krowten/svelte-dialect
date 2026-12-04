@@ -22,7 +22,11 @@ All notable, user-visible changes to `svelte-dialect`.
 - `createDialect` returns `negotiate(tags)`: the offered locale that best
   matches a tag or a preference list, for a locale that arrives
   asynchronously, such as the OS language from `@tauri-apps/plugin-os`.
-- New docs page: desktop apps and a Tauri recipe.
+- Consumer builds no longer print Svelte's `state_referenced_locally` warning
+  for the package's own `core.svelte.js`.
+- The documentation moved to svelte-edda and covers every export, option,
+  warning and error, with new pages on testing, deployment, recipes and
+  desktop apps, in English, Russian and German.
 
 ## 0.1.1
 

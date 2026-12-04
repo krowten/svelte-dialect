@@ -41,11 +41,11 @@ export default defineConfig(
 		rules: {}
 	},
 	{
-		// Internal links in the demo go through localizeHref, which resolve() cannot express:
+		// Internal links in the e2e app go through localizeHref, which resolve() cannot express:
 		// resolve() has no notion of a locale prefix, so wrapping these in it would either drop the
 		// locale or fight the type it returns. localizeHref is the library's own answer to exactly
 		// this rule's concern (a broken/unresolvable internal link).
-		files: ['src/routes/**/*.svelte', 'e2e/app/src/routes/**/*.svelte'],
+		files: ['e2e/app/src/routes/**/*.svelte'],
 		rules: { 'svelte/no-navigation-without-resolve': 'off' }
 	}
 );
