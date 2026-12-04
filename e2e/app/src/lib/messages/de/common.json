@@ -1,0 +1,22 @@
+{
+	"site": "svelte-dialect e2e",
+	"new_tab": "(öffnet in einem neuen Tab)",
+	"nav": {
+		"setup": "Einrichtung",
+		"routing": "Locale in der URL",
+		"sources": "Messages laden",
+		"messages": "Message-Dateien",
+		"rich": "Rich Text",
+		"pager": "Vorherige und nächste Seite",
+		"previous": "Zurück",
+		"next": "Weiter",
+		"language": "Sprache",
+		"sections": "Dokumentation",
+		"home": "Start"
+	},
+	"error": {
+		"not_found": "Diese Seite gibt es nicht",
+		"failed": "Etwas ist schiefgelaufen",
+		"home": "Zur Startseite"
+	}
+}

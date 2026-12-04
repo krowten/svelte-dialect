@@ -1,0 +1,8 @@
+{
+	"name": "svelte-dialect-e2e-app",
+	"private": true,
+	"type": "module",
+	"imports": {
+		"#lib/*": "./src/lib/*"
+	}
+}

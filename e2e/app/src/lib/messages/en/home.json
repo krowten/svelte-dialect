@@ -1,0 +1,8 @@
+{
+	"tagline": "Tiny MessageFormat 2 i18n for Svelte 5 and SvelteKit.",
+	"rich": "Built on {#mf2}MessageFormat 2{/mf2} — rich text lands as {#link}snippets{/link}, not string concatenation",
+	"name_label": "Your name",
+	"greeting": "Hello, {$name}!",
+	"click": "Click me",
+	"counter": ".input {$count :number}\n.match $count\none {{You clicked {$count} time}}\n* {{You clicked {$count} times}}"
+}

@@ -1,0 +1,8 @@
+{
+	"tagline": "Крошечный i18n на MessageFormat 2 для Svelte 5 и SvelteKit.",
+	"rich": "Работает на {#mf2}MessageFormat 2{/mf2} — разметка приходит {#link}сниппетами{/link}, а не склейкой строк",
+	"name_label": "Ваше имя",
+	"greeting": "Привет, {$name}!",
+	"click": "Нажми меня",
+	"counter": ".input {$count :number}\n.match $count\none {{Вы кликнули {$count} раз}}\nfew {{Вы кликнули {$count} раза}}\n* {{Вы кликнули {$count} раз}}"
+}

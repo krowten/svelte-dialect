@@ -1,0 +1,15 @@
+{
+	"routing": {
+		"try": "Та же страница на другом языке, обычной ссылкой:"
+	},
+	"messages": {
+		"demo_items": ".input {$count :number}\n.match $count\none {{{$count} штука}}\nfew {{{$count} штуки}}\n* {{{$count} штук}}",
+		"demo_price": "Итого: {$amount :currency currency=EUR}",
+		"demo_due": "Срок: {$when :date length=long}"
+	},
+	"rich": {
+		"cta": "Прочитайте {#link to=|/setup|}документацию{/link}, прежде чем публиковать",
+		"nested": "{#b}жирный текст с {#link to=|/setup|}ссылкой{/link} внутри{/b}",
+		"unwired": "В этом предложении есть {#glow}неподключённая разметка{/glow} посередине"
+	}
+}

@@ -1,0 +1,22 @@
+{
+	"site": "svelte-dialect e2e",
+	"new_tab": "(opens in a new tab)",
+	"nav": {
+		"setup": "Setup",
+		"routing": "Locale in the URL",
+		"sources": "Loading messages",
+		"messages": "Message files",
+		"rich": "Rich text",
+		"pager": "Previous and next page",
+		"previous": "Previous",
+		"next": "Next",
+		"language": "Language",
+		"sections": "Documentation",
+		"home": "Home"
+	},
+	"error": {
+		"not_found": "This page doesn't exist",
+		"failed": "Something went wrong",
+		"home": "Back to the start"
+	}
+}

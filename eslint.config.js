@@ -45,7 +45,7 @@ export default defineConfig(
 		// resolve() has no notion of a locale prefix, so wrapping these in it would either drop the
 		// locale or fight the type it returns. localizeHref is the library's own answer to exactly
 		// this rule's concern (a broken/unresolvable internal link).
-		files: ['src/routes/**/*.svelte'],
+		files: ['src/routes/**/*.svelte', 'e2e/app/src/routes/**/*.svelte'],
 		rules: { 'svelte/no-navigation-without-resolve': 'off' }
 	}
 );

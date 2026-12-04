@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { NAV } from '../src/routes/nav.ts';
+import { NAV } from '../app/src/lib/nav.ts';
 
 // Fuzz test: random chains of user actions (open a page, switch language, arrive by a direct link
 // in another language, click around, reload, go back/forward), with the locale state checked after
@@ -34,14 +34,14 @@ const steps = Number(FUZZ_STEPS);
 const LOCALES = ['en', 'ru', 'de'] as const;
 type Loc = (typeof LOCALES)[number];
 
-const flat = NAV.flatMap((g): readonly { path: string; label: string }[] => g.items);
+const flat: readonly { path: string; label: string }[] = NAV;
 const PAGES = ['/', ...flat.map((i) => i.path)];
 
 const common = Object.fromEntries(
 	LOCALES.map((l) => [
 		l,
 		JSON.parse(
-			readFileSync(new URL(`../src/lib/messages/${l}/common.json`, import.meta.url), 'utf8')
+			readFileSync(new URL(`../app/src/lib/messages/${l}/common.json`, import.meta.url), 'utf8')
 		) as { nav: Record<string, string> }
 	])
 );

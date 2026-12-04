@@ -37,3 +37,9 @@ TODO.md
 
 # npm pack artefacts — sandbox installs leave these behind
 *.tgz
+
+# The e2e fixture's builds and SvelteKit output
+/e2e/app/.svelte-kit
+/e2e/app/.svelte-kit-node
+/e2e/app/build
+/e2e/app/build-node

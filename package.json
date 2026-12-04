@@ -30,10 +30,13 @@
 		"format": "prettier --write .",
 		"test:unit": "vitest",
 		"test": "npm run test:unit -- --run && npm run test:e2e",
-		"test:e2e": "playwright install chromium && npm run build && npm run build:ssr && playwright test",
+		"test:e2e": "playwright install chromium && bun run prepack && node e2e/link-package.mjs && playwright test -c e2e/playwright.config.ts",
 		"prepublishOnly": "bun run lint && bun run check && bun run test:unit -- --run",
 		"typegen": "bun src/lib/cli/index.ts typegen --messages src/lib/messages --messages src/lib/messages-lazy --out src/lib/i18n-keys.d.ts",
-		"check:i18n": "bun src/lib/cli/index.ts check --messages src/lib/messages --messages src/lib/messages-lazy --src src/routes"
+		"check:i18n": "bun src/lib/cli/index.ts check --messages src/lib/messages --messages src/lib/messages-lazy --src src/routes",
+		"check:e2e": "bun run prepack && node e2e/link-package.mjs && cd e2e/app && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+		"typegen:e2e": "bun src/lib/cli/index.ts typegen --messages e2e/app/src/lib/messages --messages e2e/app/src/lib/messages-lazy --out e2e/app/src/lib/i18n-keys.d.ts",
+		"check:i18n:e2e": "bun src/lib/cli/index.ts check --unused --messages e2e/app/src/lib/messages --messages e2e/app/src/lib/messages-lazy --src e2e/app/src"
 	},
 	"files": [
 		"dist",
@@ -157,6 +160,9 @@
 	"engines": {
 		"node": ">=22.17"
 	},
+	"workspaces": [
+		"e2e/app"
+	],
 	"imports": {
 		"#lib": "./src/lib/index.js",
 		"#lib/*": "./src/lib/*"

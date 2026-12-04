@@ -1,0 +1,15 @@
+{
+	"routing": {
+		"try": "The same page in another locale, through a plain link:"
+	},
+	"messages": {
+		"demo_items": ".input {$count :number}\n.match $count\none {{{$count} item}}\n* {{{$count} items}}",
+		"demo_price": "Total: {$amount :currency currency=EUR}",
+		"demo_due": "Due {$when :date length=long}"
+	},
+	"rich": {
+		"cta": "Read {#link to=|/setup|}the docs{/link} before you ship",
+		"nested": "{#b}bold with a {#link to=|/setup|}link{/link} inside it{/b}",
+		"unwired": "This sentence has {#glow}unwired markup{/glow} in the middle"
+	}
+}

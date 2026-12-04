@@ -1,4 +1,8 @@
+import type { Page } from '@playwright/test';
+
 import { expect, test } from '@playwright/test';
+
+const visit = (page: Page, path: string) => page.goto(path, { waitUntil: 'networkidle' });
 
 // Runs against the adapter-node build with prerendering off, so every request reaches `handle`.
 // The negotiation assertions deliberately use `request` rather than `page`: they check what the
@@ -42,9 +46,9 @@ test('a tampered locale cookie is not trusted', async ({ request }) => {
 	expect(html).toContain('<html lang="en"');
 });
 
-test('hydration keeps the language the server chose', async ({ page, context }) => {
+test('hydration keeps the language the server chose', async ({ page, context, baseURL }) => {
 	// the browser asks for en-US, so if the client ignored the server it would flip back
-	await context.addCookies([{ name: 'dialect', value: 'ru', url: 'http://localhost:4174' }]);
+	await context.addCookies([{ name: 'dialect', value: 'ru', url: baseURL }]);
 	await page.goto('/');
 
 	await expect(page.getByTestId('tagline')).toContainText('Крошечный');
@@ -93,4 +97,12 @@ test('an unknown address answers 404 with the site, in the visitor language', as
 	const ru = await request.get('/ru/no-such-page');
 	expect(ru.status()).toBe(404);
 	expect(await ru.text()).toContain('Такой страницы нет');
+});
+
+test('the default locale has exactly one address', async ({ page }) => {
+	// /en is never linked to, but if visited it must not become a second URL for the same content.
+	// The 308 comes from `handle`, so a static host has no such redirect.
+	const response = await visit(page, '/en/setup');
+	expect(response?.status()).toBe(200); // playwright already followed the 308
+	await expect(page).toHaveURL(/\/setup\/?$/);
 });

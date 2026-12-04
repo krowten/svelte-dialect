@@ -1,0 +1,15 @@
+{
+	"routing": {
+		"try": "Dieselbe Seite in einer anderen Locale, über einen einfachen Link:"
+	},
+	"messages": {
+		"demo_items": ".input {$count :number}\n.match $count\none {{{$count} Eintrag}}\n* {{{$count} Einträge}}",
+		"demo_price": "Gesamt: {$amount :currency currency=EUR}",
+		"demo_due": "Fällig am {$when :date length=long}"
+	},
+	"rich": {
+		"cta": "Lies {#link to=|/setup|}die Doku{/link}, bevor du live gehst",
+		"nested": "{#b}fett, mit einem {#link to=|/setup|}Link{/link} darin{/b}",
+		"unwired": "Dieser Satz enthält mittendrin {#glow}nicht angebundenes Markup{/glow}"
+	}
+}
