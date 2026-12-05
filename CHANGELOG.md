@@ -2,7 +2,7 @@
 
 All notable, user-visible changes to `svelte-dialect`.
 
-## Unreleased (0.2.0)
+## 0.2.0
 
 - **Changed:** the locale cookie is read and written only while `strategy`
   includes `'cookie'`. A strategy without it used to have `setLocale` (and,
